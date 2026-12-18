@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Photo studio | La Diamor</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400&display=swap">
+<style>
+:root{--bg:#0A0708;--bg2:#150A0D;--gold:#C39C72;--hi:#DEB889;--cream:#E4D6C0;--muted:#B8A58E;--line:#4A3A2A}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font:300 16px/1.5 'Jost',system-ui,sans-serif}
+header{padding:20px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+h1{margin:0;font:400 1.6rem 'Cormorant Garamond',serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+header a{color:var(--gold);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+main{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:clamp(20px,4vw,48px);padding:clamp(16px,4vw,48px);max-width:1200px;margin:0 auto}
+h2{margin:22px 0 8px;font:400 1.05rem 'Cormorant Garamond',serif;letter-spacing:.14em;text-transform:uppercase;color:var(--hi)}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 2px}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=text]{width:100%;background:transparent;border:1px solid var(--line);color:var(--cream);padding:10px 12px;font:inherit}
+input[type=file]{width:100%;color:var(--cream)}
+.scenes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scenes button,.dl{background:none;border:1px solid var(--line);color:var(--cream);padding:11px 8px;font:300 13px 'Jost',sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.scenes button[aria-pressed=true]{border-color:var(--gold);color:var(--hi)}
+.dl{width:100%;background:var(--gold);color:#1A1210;border-color:var(--gold);margin-top:16px;padding:14px;font-weight:400}
+.dl:disabled{opacity:.4;cursor:not-allowed}
+.tip{font-size:14px;color:var(--muted);border:1px solid var(--line);background:var(--bg2);padding:14px 16px;margin-top:22px}
+.tip b{color:var(--hi);font-weight:400}
+canvas{width:100%;height:auto;display:block;border:1px solid var(--line);background:#000;max-width:680px}
+#msg{min-height:1.5em;color:var(--hi);font-size:14px;margin:10px 0 0}
+:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Photo studio</h1><a href="./">Back to the shop</a></header>
+<main>
+<div>
+<h2>1. Your photo</h2>
+<input type="file" id="file" accept="image/*" aria-label="Choose a photo of your candle">
+<div class="tip"><b>For the best result:</b> photograph the candle on one plain, even cloth. Use <b>black</b> for cream or white candles and <b>white</b> for dark ones. Natural window light, straight on, phone at the height of the candle. Your photo stays on your device and is never uploaded.</div>
+<h2>2. Background</h2>
+<div class="scenes" role="group" aria-label="Background">
+<button type="button" data-s="velvet" aria-pressed="true">Burgundy velvet</button>
+<button type="button" data-s="midnight" aria-pressed="false">Midnight</button>
+<button type="button" data-s="noir" aria-pressed="false">Noir &amp; gold</button>
+<button type="button" data-s="champagne" aria-pressed="false">Champagne</button>
+</div>
+<h2>3. Adjust</h2>
+<label><input type="checkbox" id="rm" checked> Remove my photo's backdrop</label>
+<label for="tol">Backdrop removal</label><input type="range" id="tol" min="8" max="120" value="40">
+<label for="soft">Edge softness</label><input type="range" id="soft" min="0" max="6" value="2">
+<label for="size">Size</label><input type="range" id="size" min="30" max="90" value="62">
+<label for="x">Left / right</label><input type="range" id="x" min="-30" max="30" value="0">
+<label for="y">Up / down</label><input type="range" id="y" min="-8" max="12" value="0">
+<label for="warm">Warm tone</label><input type="range" id="warm" min="0" max="40" value="14">
+<label><input type="checkbox" id="shadow" checked> Shadow under the candle</label>
+<h2>4. Save</h2>
+<label for="name">File name</label><input type="text" id="name" value="new-candle" autocomplete="off">
+<button class="dl" id="dl" type="button" disabled>Download photo</button>
+<p id="msg" role="status"></p>
+</div>
+<div><canvas id="cv" width="1200" height="1200" aria-label="Preview of your candle on the chosen background"></canvas></div>
+</main>
+<script>
+(function(){
+var W=1200,cv=document.getElementById('cv'),ctx=cv.getContext('2d'),$=function(i){return document.getElementById(i);};
+var S={scene:'velvet'},cut=null,cache={},msg=$('msg');
+var SC={velvet:{a:'#4A1520',b:'#1A090D',c:'#0B0708',mar:'#241A1B',vein:'rgba(222,184,137,.30)',vig:.5},
+midnight:{a:'#17284E',b:'#0C1426',c:'#070A12',mar:'#131B30',vein:'rgba(222,184,137,.25)',vig:.5},
+noir:{a:'#33231A',b:'#120C0A',c:'#050404',mar:'#181212',vein:'rgba(222,184,137,.35)',vig:.5},
+champagne:{a:'#F4EBDC',b:'#DCCBAD',c:'#B9A17D',mar:'#F1E9DC',vein:'rgba(110,90,70,.22)',vig:.22}};
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function scene(n){
+  if(cache[n])return cache[n];
+  var c=document.createElement('canvas');c.width=c.height=W;var g=c.getContext('2d'),s=SC[n],r=rng(7),i,x,y,lg;
+  var bg=g.createRadialGradient(W*.5,W*.42,W*.05,W*.5,W*.5,W*.85);bg.addColorStop(0,s.a);bg.addColorStop(.55,s.b);bg.addColorStop(1,s.c);g.fillStyle=bg;g.fillRect(0,0,W,W);
+  if(n==='velvet'){for(i=0;i<9;i++){x=r()*W;lg=g.createLinearGradient(x,0,x+W*.25,W);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(.5,'rgba(255,190,180,'+(.03+r()*.05)+')');lg.addColorStop(1,'rgba(0,0,0,.2)');g.fillStyle=lg;g.fillRect(x-W*.1,0,W*.35,W);}}
+  else{for(i=0;i<26;i++){x=r()*W;y=r()*W*.62;var rad=W*(.015+r()*.05),b=g.createRadialGradient(x,y,0,x,y,rad);b.addColorStop(0,n==='champagne'?'rgba(255,255,255,.35)':'rgba(222,184,137,.20)');b.addColorStop(1,'rgba(222,184,137,0)');g.fillStyle=b;g.beginPath();g.arc(x,y,rad,0,7);g.fill();}}
+  var py=W*.8,rx=W*.46,ry=W*.06,cx=W/2;
+  lg=g.createLinearGradient(0,py,0,W);lg.addColorStop(0,s.mar);lg.addColorStop(1,'rgba(0,0,0,.9)');g.fillStyle=lg;g.fillRect(cx-rx,py,rx*2,W-py);
+  g.save();g.beginPath();g.ellipse(cx,py,rx,ry,0,0,7);g.clip();lg=g.createLinearGradient(0,py-ry,0,py+ry);lg.addColorStop(0,s.mar);lg.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=lg;g.fillRect(0,py-ry,W,ry*2);
+  g.strokeStyle=s.vein;g.lineWidth=1;for(i=0;i<8;i++){g.beginPath();x=cx-rx+r()*rx*2;y=py-ry+r()*ry*2;g.moveTo(x,y);g.bezierCurveTo(x+r()*160-80,y+r()*60-30,x+r()*220-110,y+r()*80-40,x+r()*300-150,y+r()*80-40);g.stroke();}g.restore();
+  g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=2;g.beginPath();g.ellipse(cx,py,rx,ry,0,0,Math.PI);g.stroke();
+  var v=g.createRadialGradient(W/2,W/2,W*.35,W/2,W/2,W*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,'+s.vig+')');g.fillStyle=v;g.fillRect(0,0,W,W);
+  return cache[n]=c;
+}
+var src=null;
+function key(){
+  if(!src)return;var M=900,k=Math.min(1,M/Math.max(src.width,src.height)),w=Math.round(src.width*k),h=Math.round(src.height*k);
+  var c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d');g.drawImage(src,0,0,w,h);var id=g.getImageData(0,0,w,h),d=id.data,n=w*h,al=new Float32Array(n),i,x,y;
+  var hasA=false;for(i=3;i<d.length;i+=4*97){if(d[i]<245){hasA=true;break;}}
+  if(hasA||!$('rm').checked){for(i=0;i<n;i++)al[i]=hasA?d[i*4+3]/255:1;}
+  else{
+    var ring=[],t=Math.max(3,Math.round(Math.min(w,h)*.012));
+    for(y=0;y<h;y++)for(x=0;x<w;x++){if(x<t||y<t||x>=w-t||y>=h-t)ring.push((y*w+x)*4);}
+    var med=function(o){var a=ring.map(function(p){return d[p+o];}).sort(function(p,q){return p-q;});return a[a.length>>1];};
+    var br=med(0),bg=med(1),bb=med(2),tol=+$('tol').value,bgm=new Uint8Array(n),st=[];
+    var dist=function(p){var a=d[p*4]-br,b=d[p*4+1]-bg,c2=d[p*4+2]-bb;return Math.sqrt(a*a+b*b+c2*c2);};
+    for(x=0;x<w;x++){st.push(x,(h-1)*w+x);}for(y=0;y<h;y++){st.push(y*w,y*w+w-1);}
+    while(st.length){var p=st.pop();if(bgm[p]||dist(p)>tol)continue;bgm[p]=1;x=p%w;y=(p/w)|0;if(x>0)st.push(p-1);if(x<w-1)st.push(p+1);if(y>0)st.push(p-w);if(y<h-1)st.push(p+w);}
+    for(i=0;i<n;i++)al[i]=bgm[i]?0:1;
+    var er=new Float32Array(al),E=2,dx,dy;
+    for(y=1;y<h-1;y++)for(x=1;x<w-1;x++){i=y*w+x;if(!al[i]&&(al[i-1]||al[i+1]||al[i-w]||al[i+w])){for(dy=-E;dy<=E;dy++)for(dx=-E;dx<=E;dx++){var X=x+dx,Y=y+dy;if(X>=0&&X<w&&Y>=0&&Y<h)er[Y*w+X]=0;}}}
+    for(i=0;i<n;i++)al[i]=er[i];
+    var rr=+$('soft').value;if(rr>0){var tmp=new Float32Array(n),pass=function(a,b,hor){for(var yy=0;yy<h;yy++)for(var xx=0;xx<w;xx++){var s=0,cnt=0;for(var o=-rr;o<=rr;o++){var X=hor?xx+o:xx,Y=hor?yy:yy+o;if(X>=0&&X<w&&Y>=0&&Y<h){s+=a[Y*w+X];cnt++;}}b[yy*w+xx]=s/cnt;}};pass(al,tmp,true);pass(tmp,al,false);}
+  }
+  var x0=w,y0=h,x1=0,y1=0;for(y=0;y<h;y++)for(x=0;x<w;x++){if(al[y*w+x]>.08){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+  if(x1<=x0||y1<=y0){cut=null;msg.textContent='I could not find the candle. Try a plainer backdrop or raise "Backdrop removal".';render();return;}
+  var cw=x1-x0+1,ch=y1-y0+1,oc=document.createElement('canvas');oc.width=cw;oc.height=ch;var og=oc.getContext('2d'),od=og.createImageData(cw,ch);
+  for(y=0;y<ch;y++)for(x=0;x<cw;x++){var s2=((y+y0)*w+x+x0),q=(y*cw+x)*4;od.data[q]=d[s2*4];od.data[q+1]=d[s2*4+1];od.data[q+2]=d[s2*4+2];od.data[q+3]=Math.round(al[s2]*255);}
+  cut={w:cw,h:ch,data:od};msg.textContent='';$('dl').disabled=false;render();
+}
+function toned(){
+  var o=document.createElement('canvas');o.width=cut.w;o.height=cut.h;var g=o.getContext('2d'),im=new ImageData(new Uint8ClampedArray(cut.data.data),cut.w,cut.h),d=im.data,wm=+$('warm').value/100;
+  for(var i=0;i<d.length;i+=4){d[i+1]*=1-.10*wm*2;d[i+2]*=1-.30*wm*2;d[i]=Math.min(255,d[i]*(1+.04*wm*2));}
+  g.putImageData(im,0,0);return o;
+}
+function render(){
+  ctx.drawImage(scene(S.scene),0,0);if(!cut)return;
+  var h=+$('size').value/100*W,sc=h/cut.h,w=cut.w*sc,cx=W/2+(+$('x').value)/100*W,by=W*.8+W*.012+(+$('y').value)/100*W;
+  var gl=ctx.createRadialGradient(cx-w*.2,by-h*.55,0,cx-w*.2,by-h*.55,h*.8);gl.addColorStop(0,'rgba(214,150,90,.24)');gl.addColorStop(1,'rgba(214,150,90,0)');ctx.fillStyle=gl;ctx.fillRect(0,0,W,W);
+  if($('shadow').checked){ctx.save();ctx.translate(cx,by);var rx=w*.58;ctx.scale(1,.17);var sg=ctx.createRadialGradient(0,0,0,0,0,rx);sg.addColorStop(0,S.scene==='champagne'?'rgba(60,40,30,.55)':'rgba(0,0,0,.92)');sg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,rx,0,7);ctx.fill();ctx.restore();}
+  ctx.drawImage(toned(),cx-w/2,by-h,w,h);
+}
+$('file').addEventListener('change',function(e){
+  var f=e.target.files[0];if(!f)return;var im=new Image();msg.textContent='Working on it...';
+  im.onload=function(){src=im;key();URL.revokeObjectURL(im.src);};im.onerror=function(){msg.textContent='That file could not be opened. Try a JPG or PNG.';};im.src=URL.createObjectURL(f);
+});
+document.querySelectorAll('.scenes button').forEach(function(b){b.addEventListener('click',function(){S.scene=b.dataset.s;document.querySelectorAll('.scenes button').forEach(function(x){x.setAttribute('aria-pressed',x===b);});render();});});
+['size','x','y','warm','shadow'].forEach(function(i){$(i).addEventListener('input',render);});
+var tm;['tol','soft','rm'].forEach(function(i){$(i).addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(key,120);});});
+$('dl').addEventListener('click',function(){
+  var n=($('name').value||'candle').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'candle';
+  cv.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n+'.jpg';a.click();msg.textContent='Saved as '+n+'.jpg. Upload it in the admin when you add the product.';},'image/jpeg',.92);
+});
+render();
+})();
+</script>
+</body>
+</html>

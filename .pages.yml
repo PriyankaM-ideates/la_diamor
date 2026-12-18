@@ -32,6 +32,17 @@ content:
         required: true
         options:
           min: 0
+      - name: size
+        label: Size (for example 220g)
+        type: string
+      - name: wax
+        label: Wax
+        type: select
+        options:
+          values: [Soy wax, Gel wax, Beeswax, Soy and beeswax blend]
+      - name: scent
+        label: Scent (for example Rose and oud)
+        type: string
       - name: image
         label: Photo
         type: image

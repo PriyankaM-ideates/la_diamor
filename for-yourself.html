@@ -86,11 +86,11 @@ function card(p){
   if(p.isNew){var b=document.createElement('span');b.className='badge';b.textContent='New';c.appendChild(b);}
   var d=document.createElement('div');d.className='info';
   var h=document.createElement('h2');h.textContent=p.name;
-  var t=document.createElement('span');t.className='type';t.textContent=CAT[p.category]||'';
+  var t=document.createElement('span');t.className='type';t.textContent=[CAT[p.category]||'',p.size||''].filter(Boolean).join(' · ');var sc=document.createElement('span');sc.className='type';sc.textContent=[p.wax,p.scent].filter(Boolean).join(' · ');
   var pr=document.createElement('span');pr.className='price';pr.textContent=LD.money(LD.pence(p.price));
   var a=document.createElement('button');a.type='button';a.className='btn';a.textContent='Add to basket';a.setAttribute('aria-label','Add '+p.name+' to basket');
   a.onclick=function(){LD.add(p.id);};
-  d.append(h,t,pr,a);c.appendChild(d);return c;
+  d.append(h,t);if(sc.textContent)d.appendChild(sc);d.append(pr,a);c.appendChild(d);return c;
 }
 function show(){
   var list=LD.data.products.filter(function(p){return p.available!==false&&(cur==='all'||p.category===cur);});
