@@ -102,10 +102,10 @@ footer{flex-direction:column;align-items:center}
 <nav class="nav" id="nav" aria-label="Main">
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
 <ul id="menu">
-<li><a href="#collections">Shop all</a></li>
-<li><a href="#for-yourself">Jar candles</a></li>
-<li><a href="#for-premium">Sculpture candles</a></li>
-<li><a href="#gift-set">Gift sets</a></li>
+<li><a href="for-yourself.html#all">Shop all</a></li>
+<li><a href="for-yourself.html#jar">Jar candles</a></li>
+<li><a href="for-yourself.html#sculpture">Sculpture candles</a></li>
+<li><a href="for-yourself.html#gift-set">Gift sets</a></li>
 <li><a data-wa="Hello La Diamor, I would like to ask about trade or bespoke orders." href="https://www.instagram.com/la_diamor/" rel="noopener">Trade &amp; bespoke</a></li>
 </ul>
 </nav>
@@ -121,9 +121,9 @@ footer{flex-direction:column;align-items:center}
 </div>
 </section>
 <section class="tiles" id="collections" aria-label="Collections">
-<a class="tile" id="for-yourself" data-wa="Hello La Diamor, I would like to see your jar candles." href="https://www.instagram.com/la_diamor/" rel="noopener"><img src="images/tile-yourself.jpg" width="288" height="244" loading="lazy" alt="A burgundy jar candle lit on dark marble"><div><h2>For yourself</h2><p>Create a serene space,<br>just for you.</p><span class="more">Shop jar candles &rarr;</span></div></a>
-<a class="tile" id="for-gifting" data-wa="Hello La Diamor, I would like to see your gift sets." href="https://www.instagram.com/la_diamor/" rel="noopener"><img src="images/tile-gifting.jpg" width="320" height="231" loading="lazy" alt="A burgundy gift box holding a candle and reed diffuser"><div><h2>For gifting</h2><p>A thoughtful gift,<br>that lasts.</p><span class="more">Shop gift sets &rarr;</span></div></a>
-<a class="tile" id="for-premium" data-wa="Hello La Diamor, I would like to see your sculpture candles." href="https://www.instagram.com/la_diamor/" rel="noopener"><img src="images/tile-premium.jpg" width="327" height="231" loading="lazy" alt="Three cream sculpture candles: a twist, a bubble cube and an arch"><div><h2>For premium</h2><p>An elevated home fragrance<br>experience.</p><span class="more">Shop sculpture candles &rarr;</span></div></a>
+<a class="tile" id="for-yourself" href="for-yourself.html#jar"><img src="images/tile-yourself.jpg" width="288" height="244" loading="lazy" alt="A burgundy jar candle lit on dark marble"><div><h2>For yourself</h2><p>Create a serene space,<br>just for you.</p><span class="more">Shop jar candles &rarr;</span></div></a>
+<a class="tile" id="for-gifting" href="for-yourself.html#gift-set"><img src="images/tile-gifting.jpg" width="320" height="231" loading="lazy" alt="A burgundy gift box holding a candle and reed diffuser"><div><h2>For gifting</h2><p>A thoughtful gift,<br>that lasts.</p><span class="more">Shop gift sets &rarr;</span></div></a>
+<a class="tile" id="for-premium" href="for-yourself.html#sculpture"><img src="images/tile-premium.jpg" width="327" height="231" loading="lazy" alt="Three cream sculpture candles: a twist, a bubble cube and an arch"><div><h2>For premium</h2><p>An elevated home fragrance<br>experience.</p><span class="more">Shop sculpture candles &rarr;</span></div></a>
 </section>
 <section class="band" id="gift-set" aria-labelledby="gift-title">
 <img src="images/band.jpg" width="684" height="333" loading="lazy" alt="A candle and reed diffuser in an open burgundy gift box on velvet">
@@ -131,7 +131,7 @@ footer{flex-direction:column;align-items:center}
 <p class="kicker">The signature</p>
 <h2 id="gift-title">Gift set</h2>
 <p>A luxurious duo of<br>candle and reed diffuser.</p>
-<a class="btn" data-wa="Hello La Diamor, I would like to order the signature gift set." href="https://www.instagram.com/la_diamor/" rel="noopener">Shop the gift set &rarr;</a>
+<a class="btn" href="for-yourself.html#gift-set">Shop the gift set &rarr;</a>
 </div>
 </section>
 <ul class="assure">
@@ -153,11 +153,10 @@ footer{flex-direction:column;align-items:center}
 </footer>
 <p class="copy">&copy; 2026 La Diamor. Hand-poured happiness in every glow.</p>
 <script>
-/* REPLACE: your WhatsApp Business number in international format, digits only, e.g. '447700900123'. */
-var WHATSAPP_NUMBER = '';
-document.querySelectorAll('[data-wa]').forEach(function(a){
-  if (WHATSAPP_NUMBER) a.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(a.dataset.wa);
-});
+fetch('data/settings.json').then(function(r){return r.json();}).then(function(s){
+  var n=String(s.whatsappNumber||'').replace(/\D/g,'');
+  if(n)document.querySelectorAll('[data-wa]').forEach(function(x){x.href='https://wa.me/'+n+'?text='+encodeURIComponent(x.dataset.wa);});
+}).catch(function(){});
 var form = document.querySelector('#signup form');
 if (form && form.action.indexOf('REPLACE') !== -1) document.getElementById('signup').hidden = true;
 var nav = document.getElementById('nav'), btn = nav.querySelector('.menu-btn');

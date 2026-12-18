@@ -1,0 +1,70 @@
+media:
+  input: images/products
+  output: images/products
+
+content:
+  - name: products
+    label: Products
+    type: file
+    path: data/products.json
+    format: json
+    list: true
+    fields:
+      - name: name
+        label: Name
+        type: string
+        required: true
+      - name: category
+        label: Collection
+        type: select
+        required: true
+        options:
+          values:
+            - value: jar
+              label: Jar candles
+            - value: sculpture
+              label: Sculpture candles
+            - value: gift-set
+              label: Gift sets
+      - name: price
+        label: Price in pounds (for example 12.50)
+        type: number
+        required: true
+        options:
+          min: 0
+      - name: image
+        label: Photo
+        type: image
+      - name: description
+        label: Short description
+        type: text
+      - name: available
+        label: Available to buy
+        type: boolean
+        default: true
+      - name: isNew
+        label: Show a "New" label
+        type: boolean
+        default: false
+
+  - name: settings
+    label: Shop settings
+    type: file
+    path: data/settings.json
+    format: json
+    fields:
+      - name: freeShippingOver
+        label: Free delivery on orders of this many pounds or more
+        type: number
+      - name: shippingFee
+        label: Delivery charge below that, in pounds
+        type: number
+      - name: whatsappNumber
+        label: WhatsApp Business number (digits only, for example 447700900123)
+        type: string
+      - name: orderEmail
+        label: Email for orders (optional)
+        type: string
+      - name: formEndpoint
+        label: Form address for orders (optional, advanced)
+        type: string

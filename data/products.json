@@ -1,0 +1,5 @@
+[
+  {"name":"Velvet Rose","category":"jar","price":12,"image":"images/products/velvet-rose.jpg","description":"Placeholder product. Replace in the admin.","available":true,"isNew":true},
+  {"name":"Eternal Embrace","category":"sculpture","price":18,"image":"images/products/eternal-embrace.jpg","description":"Placeholder product. Replace in the admin.","available":true,"isNew":false},
+  {"name":"Bubble Dream","category":"sculpture","price":15,"image":"images/products/bubble-dream.jpg","description":"Placeholder product. Replace in the admin.","available":true,"isNew":false}
+]
